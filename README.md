@@ -188,6 +188,27 @@ The SDK covers the full daemon API over Unix sockets, HTTP or mTLS.
 See [sdk/README.md](sdk/README.md) for sandboxes, files, shells, images,
 kernels, snapshots and events.
 
+## Benchmarks
+
+Cold boot and resume latency can be measured against a running daemon:
+
+```sh
+benchmark/boot.sh
+```
+
+Reference host with `alpine:latest`, 1 vCPU, 128 MiB memory and networking
+disabled:
+
+```text
+Results:
+cold boot          n=5  min= 463.8 ms  median= 510.1 ms  mean= 510.1 ms  p95= 556.3 ms
+resume (paused)    n=5  min=   6.9 ms  median=   7.6 ms  mean=   7.6 ms  p95=   8.2 ms
+resume (dormant)   n=5  min=   6.3 ms  median=   8.2 ms  mean=   8.2 ms  p95=   8.9 ms
+```
+
+Timings vary by host, image cache, CPU/memory allocation and networking. See
+[benchmark/README.md](benchmark/README.md) for options and methodology.
+
 ## Install
 
 ```sh
