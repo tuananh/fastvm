@@ -15,6 +15,24 @@ virtio-fs.
 > may change without notice. It is **not ready for production use** — run it
 > only in disposable development or testing environments.
 
+## Features
+
+- **Fast microVMs.** Cloud Hypervisor/KVM sandboxes boot to agent-ready in ~0.6 s.
+- **Disposable or persistent.** `run` builds, boots, runs, and removes on exit;
+  `-d` keeps it, and `resume` boots/wakes it later.
+- **Self-managing.** Idle → pause → dormant RAM snapshot → wake on network.
+- **On-demand images.** First use of an OCI image pulls it and caches a bootable
+  disk automatically; compressed layers are shared across images.
+- **Network control.** `--net`/`--no-net`, plus `--allow-host` egress allowlists.
+- **First-boot setup.** Run a cloud-init-style `user_data` script before the sandbox command.
+- **Snapshots.** Save RAM/CPU/disk and restore independent copies.
+- **Volumes and ports.** virtio-fs host mounts, writable block data volumes, and
+  published ports.
+- **Elastic sizing.** Per-sandbox root disks without image rebuilds, boot-time
+  CPU/memory plus hotplug ceilings, and a virtio balloon enabled by default.
+- **Declarative configs and console.** Run `.fvmfile` sandboxes (e.g. coding
+  agents), and use the OIDC web console.
+
 ![fastvm console](docs/assets/console-light.png)
 
 ![Sandbox details](docs/assets/console-light-sandbox.png)
@@ -185,24 +203,6 @@ fastvmctl run --image alpine -- uname -a
 ```
 
 `make assets` is only needed for the gated e2e tests and their Alpine rootfs.
-
-## Features
-
-- **Fast microVMs.** Cloud Hypervisor/KVM sandboxes boot to agent-ready in ~0.6 s.
-- **Disposable or persistent.** `run` builds, boots, runs, and removes on exit;
-  `-d` keeps it, and `resume` boots/wakes it later.
-- **Self-managing.** Idle → pause → dormant RAM snapshot → wake on network.
-- **On-demand images.** First use of an OCI image pulls it and caches a bootable
-  disk automatically; compressed layers are shared across images.
-- **Network control.** `--net`/`--no-net`, plus `--allow-host` egress allowlists.
-- **First-boot setup.** Run a cloud-init-style `user_data` script before the sandbox command.
-- **Snapshots.** Save RAM/CPU/disk and restore independent copies.
-- **Volumes and ports.** virtio-fs host mounts, writable block data volumes, and
-  published ports.
-- **Elastic sizing.** Per-sandbox root disks without image rebuilds, boot-time
-  CPU/memory plus hotplug ceilings, and a virtio balloon enabled by default.
-- **Declarative configs and console.** Run `.fvmfile` sandboxes (e.g. coding
-  agents), and use the OIDC web console.
 
 ## Requirements
 
