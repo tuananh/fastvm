@@ -46,8 +46,8 @@ lifecycle:
   on_workload_exit: idle # after workload exit: idle | pause | offload | stop
 
   idle_detection:
-    cpu_threshold_pct: 1.0 # CPU % below this permits Idle; 0.0-100.0
-    cpu_wake_pct: 5.0 # CPU % above this wakes Idle; 0.0-100.0 and >= cpu_threshold_pct
+    cpu_threshold_pct: 5.0 # CPU % below this permits Idle; 0.0-100.0
+    cpu_wake_pct: 7.0 # CPU % above this wakes Idle; 0.0-100.0 and >= cpu_threshold_pct
     sample_interval: 1s # CPU/block-I/O sampling period; duration > 0
     exit_hold: 3s # time CPU must stay above cpu_wake_pct; duration >= 0
     warmup: 1s # startup grace before idle detection; duration >= 0
