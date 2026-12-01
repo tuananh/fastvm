@@ -9,6 +9,7 @@ import {
   sandboxListSchema,
   sandboxSchema,
   sandboxStatsSchema,
+  snapshotInfoSchema,
   versionInfoSchema,
 } from "./types";
 import type {
@@ -20,6 +21,7 @@ import type {
   KernelRemoteList,
   Sandbox,
   SandboxStats,
+  SnapshotInfo,
   VersionInfo,
   Volume,
 } from "./types";
@@ -281,6 +283,34 @@ export function removeImage(ref: string, force = false): Promise<BaseDisk> {
     params.set("force", "true");
   }
   return request(`${API_PREFIX}/images?${params.toString()}`, { method: "DELETE" }, baseDiskSchema);
+}
+
+/** `GET /v1/snapshots` */
+export function listSnapshots(): Promise<SnapshotInfo[]> {
+  return request(`${API_PREFIX}/snapshots`, {}, z.array(snapshotInfoSchema));
+}
+
+/** `POST /v1/sandboxes/{ref}/snapshot` */
+export function createSnapshot(ref: string, name?: string): Promise<{ snapshot: string }> {
+  return request(
+    `${sandboxPath(ref)}/snapshot`,
+    { method: "POST", body: JSON.stringify(name === undefined ? {} : { name }) },
+    z.object({ snapshot: z.string() }).passthrough(),
+  );
+}
+
+/** `DELETE /v1/snapshots/{name}` */
+export async function removeSnapshot(name: string): Promise<void> {
+  await request(`${API_PREFIX}/snapshots/${encodeURIComponent(name)}`, { method: "DELETE" });
+}
+
+/** `POST /v1/sandboxes` with from_snapshot. */
+export function restoreSnapshot(name: string): Promise<Sandbox> {
+  return request(
+    `${API_PREFIX}/sandboxes`,
+    { method: "POST", body: JSON.stringify({ from_snapshot: name }) },
+    sandboxSchema,
+  );
 }
 
 /** `GET /v1/events?limit=N` */

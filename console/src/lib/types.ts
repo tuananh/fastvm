@@ -190,3 +190,16 @@ export const kernelRemoteListSchema = z
   .object({ kernels: z.array(kernelRemoteInfoSchema) })
   .passthrough();
 export type KernelRemoteList = z.infer<typeof kernelRemoteListSchema>;
+
+/** `GET /v1/snapshots` element. */
+export const snapshotInfoSchema = z
+  .object({
+    name: z.string(),
+    created_at: z.string(),
+    image_digest: z.string(),
+    vcpus: z.number().int(),
+    memory_mb: z.number().int(),
+    network_enabled: z.boolean(),
+  })
+  .passthrough();
+export type SnapshotInfo = z.infer<typeof snapshotInfoSchema>;

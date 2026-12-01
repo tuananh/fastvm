@@ -1,6 +1,7 @@
 import {
   ArrowTopRightOnSquareIcon,
   BookOpenIcon,
+  CameraIcon,
   CircleStackIcon,
   CpuChipIcon,
   MagnifyingGlassIcon,
@@ -15,7 +16,7 @@ import { BoltIcon } from "./icons";
 import { ThemeMenu } from "./ThemeMenu";
 import { UserMenu } from "./UserMenu";
 
-export type ConsoleView = "sandboxes" | "images" | "kernels" | "sandbox";
+export type ConsoleView = "sandboxes" | "images" | "kernels" | "snapshots" | "sandbox";
 
 export interface AppSidebarProps {
   open: boolean;
@@ -247,6 +248,21 @@ export function AppSidebar({
               >
                 <CpuChipIcon className="size-4 shrink-0" aria-hidden="true" />
                 Kernels
+              </a>
+            </li>
+            <li>
+              <a
+                href="#snapshots"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onNavigate("snapshots");
+                  onClose();
+                }}
+                aria-current={view === "snapshots" ? "page" : undefined}
+                className={view === "snapshots" ? NAV_LINK_ACTIVE : NAV_LINK}
+              >
+                <CameraIcon className="size-4 shrink-0" aria-hidden="true" />
+                Snapshots
               </a>
             </li>
             <li>

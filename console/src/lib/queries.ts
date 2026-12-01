@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   createSandbox,
+  createSnapshot,
   deleteSandbox,
   getSandbox,
   getAllSandboxStats,
@@ -12,8 +13,11 @@ import {
   listImages,
   listKernels,
   listSandboxes,
+  listSnapshots,
   pullImage,
   removeImage,
+  removeSnapshot,
+  restoreSnapshot,
   sleepSandbox,
   wakeSandbox,
 } from "./api";
@@ -29,6 +33,7 @@ export const queryKeys = {
   sandboxLogs: (ref: string, source: SandboxLogSource) => ["sandbox-logs", ref, source] as const,
   images: ["images"] as const,
   kernels: ["kernels"] as const,
+  snapshots: ["snapshots"] as const,
   events: ["events"] as const,
 };
 
@@ -201,6 +206,49 @@ export function useCreateSandbox() {
     mutationFn: (input: CreateSandboxInput) => createSandbox(input),
     onSuccess: (sandbox) => {
       invalidateSandboxQueries(queryClient, sandbox.id);
+    },
+  });
+}
+
+/** Saved snapshots; refreshed after snapshot mutations. */
+export function useSnapshots() {
+  return useQuery({
+    queryKey: queryKeys.snapshots,
+    queryFn: listSnapshots,
+    staleTime: 30_000,
+  });
+}
+
+/** `POST /v1/sandboxes/{ref}/snapshot` */
+export function useCreateSnapshot() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ ref, name }: { ref: string; name?: string }) => createSnapshot(ref, name),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.snapshots });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.events });
+    },
+  });
+}
+
+/** Create a new sandbox from a saved snapshot. */
+export function useRestoreSnapshot() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => restoreSnapshot(name),
+    onSuccess: (sandbox) => {
+      invalidateSandboxQueries(queryClient, sandbox.id);
+    },
+  });
+}
+
+/** `DELETE /v1/snapshots/{name}` */
+export function useRemoveSnapshot() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => removeSnapshot(name),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.snapshots });
     },
   });
 }

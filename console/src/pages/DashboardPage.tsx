@@ -11,6 +11,7 @@ import { TerminalDialog } from "../components/TerminalDialog";
 import { VmTable } from "../components/VmTable";
 import ImagesPage from "./ImagesPage";
 import KernelsPage from "./KernelsPage";
+import SnapshotsPage from "./SnapshotsPage";
 import { SandboxDetailPage } from "./SandboxDetailPage";
 import type { PendingAction, VmActionKind } from "../components/vmActions";
 import {
@@ -49,7 +50,9 @@ export default function DashboardPage() {
       ? "images"
       : window.location.hash === "#kernels"
         ? "kernels"
-        : "sandboxes",
+        : window.location.hash === "#snapshots"
+          ? "snapshots"
+          : "sandboxes",
   );
   const [selectedSandboxId, setSelectedSandboxId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -72,7 +75,9 @@ export default function DashboardPage() {
           ? "images"
           : window.location.hash === "#kernels"
             ? "kernels"
-            : "sandboxes",
+            : window.location.hash === "#snapshots"
+              ? "snapshots"
+              : "sandboxes",
       );
     };
     window.addEventListener("hashchange", onHashChange);
@@ -83,7 +88,14 @@ export default function DashboardPage() {
 
   const navigate = useCallback((next: ConsoleView) => {
     setView(next);
-    const hash = next === "images" ? "#images" : next === "kernels" ? "#kernels" : "#sandboxes";
+    const hash =
+      next === "images"
+        ? "#images"
+        : next === "kernels"
+          ? "#kernels"
+          : next === "snapshots"
+            ? "#snapshots"
+            : "#sandboxes";
     if (window.location.hash !== hash) {
       window.history.replaceState(null, "", hash);
     }
@@ -298,7 +310,9 @@ export default function DashboardPage() {
                     ? "Images"
                     : view === "kernels"
                       ? "Kernels"
-                      : "Activity"}
+                      : view === "snapshots"
+                        ? "Snapshots"
+                        : "Activity"}
               </span>
               {view === "sandbox" && selectedSandbox !== null ? (
                 <span className="ml-1 hidden truncate text-[var(--app-faint)] sm:inline">
@@ -385,6 +399,8 @@ export default function DashboardPage() {
                 />
               ) : view === "kernels" ? (
                 <KernelsPage />
+              ) : view === "snapshots" ? (
+                <SnapshotsPage />
               ) : (
                 <>
                   <section id="overview" aria-label="Overview">

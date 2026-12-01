@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import {
   ApiError,
   createSandbox,
+  createSnapshot,
   deleteSandbox,
   getSandbox,
   getSandboxLog,
@@ -10,6 +11,9 @@ import {
   listEvents,
   listImages,
   listSandboxes,
+  listSnapshots,
+  removeSnapshot,
+  restoreSnapshot,
   sleepSandbox,
   wakeSandbox,
 } from "./api";
@@ -233,5 +237,65 @@ describe("ApiError mapping", () => {
   it("rejects a malformed success body", async () => {
     fetchMock.mockResolvedValue(fakeResponse({ unexpected: true }));
     await expect(getVersion()).rejects.toThrow();
+  });
+});
+
+describe("snapshot requests", () => {
+  it("lists snapshots", async () => {
+    fetchMock.mockResolvedValue(
+      fakeResponse([
+        {
+          name: "snap-1",
+          created_at: "2026-01-01T00:00:00Z",
+          image_digest: "sha256:abc",
+          vcpus: 1,
+          memory_mb: 128,
+          network_enabled: false,
+        },
+      ]),
+    );
+    const list = await listSnapshots();
+    expect(list[0]?.name).toBe("snap-1");
+    expect(lastCall()[0]).toBe("/v1/snapshots");
+  });
+
+  it("creates a sandbox snapshot with an optional name", async () => {
+    fetchMock.mockResolvedValue(fakeResponse({ snapshot: "snap-1" }, 201));
+    await expect(createSnapshot("sb-1", "snap-1")).resolves.toEqual({ snapshot: "snap-1" });
+    const [path, init] = lastCall();
+    expect(path).toBe("/v1/sandboxes/sb-1/snapshot");
+    expect(init.method).toBe("POST");
+    expect(bodyJSON(init)).toEqual({ name: "snap-1" });
+  });
+
+  it("restores a snapshot through create", async () => {
+    fetchMock.mockResolvedValue(
+      fakeResponse(
+        {
+          id: "sb-2",
+          name: "restored",
+          state: "Running",
+          base_disk: "sha256:abc",
+          vcpus: 1,
+          memory_mb: 128,
+          wake_count: 0,
+          no_auto_sleep: false,
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+          last_activity_at: "2026-01-01T00:00:00Z",
+        },
+        201,
+      ),
+    );
+    await expect(restoreSnapshot("snap-1")).resolves.toMatchObject({ id: "sb-2" });
+    expect(bodyJSON(lastCall()[1])).toEqual({ from_snapshot: "snap-1" });
+  });
+
+  it("removes a snapshot", async () => {
+    fetchMock.mockResolvedValue(fakeResponse(undefined, 204));
+    await removeSnapshot("snap 1");
+    const [path, init] = lastCall();
+    expect(path).toBe("/v1/snapshots/snap%201");
+    expect(init.method).toBe("DELETE");
   });
 });
