@@ -1,20 +1,27 @@
 # Self-hosted GitHub Actions runner.
 #
-#   export RUNNER_TOKEN=...   # repository runner registration token
 #   export REPO_URL=https://github.com/org/repo
-#   fastvmctl run -d -f examples/github-actions-runner/runner.fvmfile
+#   export RUNNER_TOKEN=...   # short-lived registration token
+#   fastvmctl run -d -f examples/github-actions-runner/runner.fvmfile --root-size-gb 32
 #
-# Use a short-lived runner registration token, never a PAT.
+# Get RUNNER_TOKEN from:
+#   GitHub repo -> Settings -> Actions -> Runners -> New self-hosted runner
+# Or:
+#   gh api -X POST repos/OWNER/REPO/actions/runners/registration-token --jq .token
+#
+# Never use a personal access token here.
 version: 1
 name: github-runner
 image: ghcr.io/actions/actions-runner:latest
 entrypoint: ["/home/runner/run.sh"]
 
+user_data_file: ./runner-setup.sh
+
 env:
-  RUNNER_TOKEN: "${RUNNER_TOKEN}"
   REPO_URL: "${REPO_URL}"
+  RUNNER_TOKEN: "${RUNNER_TOKEN}"
   RUNNER_NAME: "fastvm-runner"
-  RUNNER_ALLOW_RUNASROOT: "1"
+  RUNNER_LABELS: "fastvm"
 
 network:
   enabled: true
